@@ -195,7 +195,7 @@ function pending(t){
   chatEl.appendChild(d); chatEl.scrollTop = chatEl.scrollHeight; return d;
 }
 
-const API = "https://YOUR-WORKER.YOUR-NAME.workers.dev"; // <-- apni Worker ka link yahan daalo
+const API = "https://farz-ai-api.maharashtrahacker07.workers.dev"; // <-- apni Worker ka link yahan daalo
 let token = store.get("token", ""), me = null;
 async function api(path, body){
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), path === "/api/video" ? 600000 : 45000);
