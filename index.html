@@ -192,7 +192,7 @@ function pending(t){
   chatEl.appendChild(d); chatEl.scrollTop = chatEl.scrollHeight; return d;
 }
 
-const API = "https://maharashtrahacker07-sudo.github.io/Farz-ai/"; // <-- apni Worker ka link yahan daalo
+const API = "https://farz-ai-api.KUCH.workers.dev""; // <-- apni Worker ka link yahan daalo
 let token = store.get("token", ""), me = null;
 async function api(path, body){
   const r = await fetch(API + path, {method: body ? "POST" : "GET",
