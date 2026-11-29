@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12161c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Chat, awaaz aur image generation wala free AI">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Farz AI</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0e14;--s1:#131925;--s2:#1a2232;--line:#232d40;--text:#eaf0f7;--muted:#8a97ab;--a1:#ffb347;--a2:#ff7a45;--ink:#1b1204;--bad:#ff8a80;--grad:linear-gradient(135deg,var(--a1),var(--a2))}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:radial-gradient(900px 500px at 50% -10%,#1a2236 0,var(--bg) 60%);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);overflow:hidden}
+button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
+button:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid var(--a1);outline-offset:2px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:rgba(11,14,20,.7);backdrop-filter:blur(10px)}
+.icon{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--muted)}
+.icon:hover{background:var(--s1)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;letter-spacing:.3px}
+.mark{width:28px;height:28px;border-radius:9px;background:var(--grad);color:var(--ink);display:grid;place-items:center;font-weight:900}
+#bAcc{font-size:13px;font-weight:600;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--s1);color:var(--a1)}
+#chat{flex:1;overflow-y:auto;padding:18px 14px 8px;display:flex;flex-direction:column;gap:18px;scroll-behavior:smooth}
+#chat>*{width:100%;max-width:760px;margin-inline:auto}
+.msg{word-wrap:break-word;overflow-wrap:anywhere}
+.me{align-self:flex-end;margin-left:auto!important;margin-right:0!important;width:fit-content!important;max-width:86%!important;background:linear-gradient(135deg,#2f7d6d,#22606a);padding:10px 15px;border-radius:18px 18px 4px 18px;white-space:pre-wrap}
+.ai{position:relative;padding-left:42px;min-height:32px}
+.ai::before{content:"F";position:absolute;left:0;top:1px;width:30px;height:30px;border-radius:10px;background:var(--grad);color:var(--ink);display:grid;place-items:center;font-weight:900;font-size:15px}
+.md p{margin:0 0 10px}.md p:last-child{margin:0}
+.md h4{font-size:17px;margin:14px 0 6px;color:var(--a1)}
+.md ul,.md ol{margin:4px 0 12px 20px}.md li{margin:3px 0}
+.md strong{color:#fff}
+.md code{background:var(--s2);padding:1px 6px;border-radius:6px;font:14px ui-monospace,Menlo,Consolas,monospace}
+.md pre{background:#0a0d13;border:1px solid var(--line);border-radius:12px;padding:12px;overflow-x:auto;margin:8px 0 12px}
+.md pre code{background:none;padding:0}
+.ai img{display:block;width:100%;max-width:420px;border-radius:14px;margin:6px 0 8px;background:var(--s1);min-height:140px;border:1px solid var(--line)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.acts button{color:var(--muted);font-size:13px;padding:4px 10px;border:1px solid var(--line);border-radius:999px}
+.acts button:hover{color:var(--a1);border-color:var(--a1)}
+.hero{margin:auto;text-align:center;padding:20px 0}
+.hero .logo{width:64px;height:64px;border-radius:20px;background:var(--grad);color:var(--ink);display:grid;place-items:center;font-size:32px;font-weight:900;margin:0 auto 14px;box-shadow:0 10px 40px rgba(255,140,60,.25)}
+.hero h2{font-size:24px;line-height:1.25}
+.hero p{color:var(--muted);margin:6px 0 18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:14px;color:var(--text);text-align:left;max-width:300px}
+.chip:hover{border-color:var(--a1)}
+form{padding:8px 12px 12px}
+.composer{max-width:760px;margin:auto;background:var(--s1);border:1px solid var(--line);border-radius:22px;padding:8px 8px 8px 16px;display:flex;align-items:flex-end;gap:6px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.composer:focus-within{border-color:#3a4863}
+textarea{flex:1;min-width:0;resize:none;max-height:140px;background:none;color:var(--text);border:0;padding:8px 0;font:inherit;outline:none}
+.tool{height:40px;min-width:40px;padding:0 10px;border-radius:14px;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:600}
+.tool.on{background:rgba(255,179,71,.15);color:var(--a1)}
+#bMode.on::after{content:"Image mode"}
+#bMic.on{color:var(--bad);animation:p 1s infinite}
+#send{width:42px;height:42px;border-radius:14px;background:var(--grad);color:var(--ink);display:grid;place-items:center}
+#send:disabled{opacity:.45}
+dialog{margin:auto;background:var(--s1);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:20px;width:min(94vw,420px);max-height:86vh;overflow-y:auto}
+dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
+dialog p{color:var(--muted);font-size:14px;margin:8px 0 12px}
+dialog.drawer{margin:0;height:100dvh;max-height:100dvh;width:min(82vw,300px);border-radius:0 20px 20px 0;display:flex;flex-direction:column;gap:6px;padding:18px 12px}
+.dhead{display:flex;align-items:center;gap:10px;font-size:18px;padding:4px 8px 14px}
+.menu{display:flex;flex-direction:column;gap:2px;flex:1}
+.menu button{text-align:left;padding:12px 12px;border-radius:12px;color:var(--text)}
+.menu button:hover{background:var(--s2)}
+.menu button.on{color:var(--a1);background:rgba(255,179,71,.1)}
+.ghost{color:var(--muted);padding:7px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px}
+.ok{background:var(--grad);color:var(--ink);font-weight:700;padding:8px 16px;border-radius:10px}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.row2{display:flex;gap:8px;margin-top:8px}.row2 .fld{flex:1;min-width:0}
+.fld{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+.fld:focus{outline:2px solid var(--a1);outline-offset:1px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.item .t{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .t small{display:block;color:var(--muted);font-size:12px}
+.item .cur{color:var(--a1)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid figure img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:var(--line);display:block}
+.grid figcaption{font-size:12px;color:var(--muted);margin:4px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.empty{color:var(--muted);text-align:center;padding:20px 0}
+.clip{margin:10px 0}.clip video{width:100%;border-radius:10px;background:#000}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:8px 14px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+@media (prefers-reduced-motion:no-preference){.dots{animation:p 1s infinite}@keyframes p{50%{opacity:.35}}}
+</style>
+</head>
+<body>
+<header>
+  <button class="icon" id="bMenu" type="button" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <div class="brand"><span class="mark">F</span><span>Farz AI</span></div>
+  <button id="bAcc" type="button">Login</button>
+</header>
+
+<main id="chat" aria-live="polite"></main>
+
+<form id="f">
+  <div class="composer">
+    <textarea id="in" rows="1" placeholder="Farz AI se kuch bhi poochho..." aria-label="Message"></textarea>
+    <button class="tool" id="bMode" type="button" aria-pressed="false" aria-label="Image banao"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg></button>
+    <button class="tool" id="bMic" type="button" aria-label="Bolkar likho" hidden><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
+    <button id="send" type="submit" aria-label="Bhejo"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </div>
+</form>
+
+<dialog id="dMenu" class="drawer">
+  <div class="dhead"><span class="mark">F</span><b>Farz AI</b></div>
+  <nav class="menu">
+    <button id="bNew" type="button">+ Naya chat</button>
+    <button id="bChats" type="button">Purane chats</button>
+    <button id="bGal" type="button">Gallery</button>
+    <button id="bVid" type="button">Video banao</button>
+    <button id="bVoice" type="button" aria-pressed="false">Awaaz mein jawab</button>
+  </nav>
+  <button class="ghost" data-close type="button">Band karo</button>
+</dialog>
+
+<dialog id="dAuth">
+  <b>Farz AI mein aao</b>
+  <p>Email aur password se account banao. Free mein roz kuch chat aur image milti hain.</p>
+  <input class="fld" id="aEmail" type="email" placeholder="Email" autocomplete="email">
+  <input class="fld" id="aPass" type="password" placeholder="Password (kam se kam 6 akshar)" autocomplete="current-password" style="margin-top:8px">
+  <p id="aMsg" style="color:var(--bad)"></p>
+  <div class="row"><button class="ghost" id="bSignup" type="button">Naya account</button><button class="ok" id="bLogin" type="button">Login</button></div>
+</dialog>
+
+<dialog id="dAcc">
+  <b>Tumhara account</b>
+  <p id="accInfo" style="white-space:pre-line;color:var(--text)"></p>
+  <div class="row"><button class="ghost" id="bOut" type="button">Logout</button><button class="ghost" data-close type="button">Band karo</button><button class="ok" id="bUp" type="button">Pro lo</button></div>
+</dialog>
+
+<dialog id="dChats">
+  <b>Purane chats</b>
+  <div id="chatList"></div>
+  <div class="row"><button class="ghost" data-close type="button">Band karo</button><button class="ok" id="newChat" type="button">Naya chat</button></div>
+</dialog>
+
+<dialog id="dVid">
+  <b>Video banao</b>
+  <p id="vCred"></p>
+  <div class="acts"><input id="vFile" type="file" accept="image/*" aria-label="Image chuno"><button class="ghost" id="vClear" type="button">Image hatao</button></div>
+  <img id="vPrev" hidden alt="Chuni hui image" style="max-width:140px;border-radius:8px;margin:8px 0">
+  <textarea id="vPrompt" class="fld" rows="3" style="margin-top:8px" placeholder="Kya hona chahiye? Jaise: camera dheere aage badhe, hawa se baal udein"></textarea>
+  <div class="row2">
+    <select id="vType" class="fld"><option value="short">Chhoti video (1 credit)</option><option value="long">Lambi video, 3 part (3 credit)</option></select>
+    <select id="vAsp" class="fld"><option value="9:16">Seedhi 9:16</option><option value="16:9">Chaudi 16:9</option></select>
+  </div>
+  <p id="vMsg"></p>
+  <div id="vOut"></div>
+  <div class="acts"><button class="ghost" data-buy="v1" type="button">1 credit, ₹149</button><button class="ghost" data-buy="v3" type="button">3 credit, ₹399</button></div>
+  <div class="row"><button class="ghost" data-close type="button">Band karo</button><button class="ok" id="vGo" type="button">Video banao</button></div>
+</dialog>
+
+<dialog id="dGal">
+  <b>Gallery</b>
+  <div id="galList" style="margin-top:10px"></div>
+  <div class="row"><button class="ghost" data-close type="button">Band karo</button></div>
+</dialog>
+
+<div id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script>
+(function(){ const o = HTMLDialogElement.prototype.showModal; HTMLDialogElement.prototype.showModal = function(){ if (!this.open) o.call(this); }; })();
+window.addEventListener("error", e => { try { toast("Error: " + e.message); } catch(_){} });
+window.addEventListener("unhandledrejection", e => { try { toast("Error: " + ((e.reason && e.reason.message) || e.reason)); } catch(_){} });
+const $ = id => document.getElementById(id);
+const MODEL = "gemini-flash-latest";
+const chatEl = $("chat"), input = $("in"), sendBtn = $("send");
+let toastT;
+function toast(t){ const e=$("toast"); e.textContent=t; e.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>e.classList.remove("show"),2200); }
+
+const store = {
+  get(k,d){ try { const v = localStorage.getItem(k); return v===null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){ toast("Phone ki storage bhar gayi"); } }
+};
+let chats = store.get("chats", []), cur = store.get("cur", null), gallery = store.get("gallery", []);
+let imageMode = false, voiceOn = store.get("voice", false);
+
+function saveAll(){ store.set("chats", chats.slice(0,30)); store.set("cur", cur); }
+function newChat(){
+  const c = {id: Date.now().toString(36), title: "Naya chat", msgs: [], ts: Date.now()};
+  chats.unshift(c); cur = c.id; saveAll(); render(); return c;
+}
+function active(){ return chats.find(c => c.id === cur) || newChat(); }
+
+const SUG = ["Mujhe AI kya hota hai, aasan bhasha mein poori detail se samjhao", "/image ek royal sher jungle mein, sunset, cinematic", "Mere naye business ke liye 10 naam suggest karo", "Python mein calculator ka poora code likho"];
+function hintHTML(){
+  return '<div class="hero"><div class="logo">F</div><h2>Namaste! Main Farz AI hoon</h2><p>Kuch bhi poochho, image banwao ya video banao.</p><div class="chips">' +
+    SUG.map(t => '<button class="chip" type="button" data-t="' + t.replace(/"/g, "&quot;") + '">' + t.replace(/^\/image /, "Image: ").replace(/&/g, "&amp;").replace(/</g, "&lt;") + '</button>').join("") + '</div></div>';
+}
+function md(t){
+  const esc = x => x.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return String(t).split("```").map((p, i) => {
+    if (i % 2) return "<pre><code>" + esc(p.replace(/^[^\n]*\n/, "").trim()) + "</code></pre>";
+    const lines = esc(p).replace(/`([^`\n]+)`/g, "<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>").split("\n");
+    let out = "", list = null, m;
+    const close = () => { if (list){ out += "</" + list + ">"; list = null; } };
+    for (const L of lines){
+      if ((m = L.match(/^\s*[-*•]\s+(.*)/))){ if (list !== "ul"){ close(); out += "<ul>"; list = "ul"; } out += "<li>" + m[1] + "</li>"; }
+      else if ((m = L.match(/^\s*\d+[.)]\s+(.*)/))){ if (list !== "ol"){ close(); out += "<ol>"; list = "ol"; } out += "<li>" + m[1] + "</li>"; }
+      else if ((m = L.match(/^#{1,4}\s+(.*)/))){ close(); out += "<h4>" + m[1] + "</h4>"; }
+      else if (!L.trim()) close();
+      else { close(); out += "<p>" + L + "</p>"; }
+    }
+    close(); return out;
+  }).join("");
+}
+
+function bubble(m){
+  const d = document.createElement("div");
+  if (m.role === "user"){ d.className = "msg me"; d.textContent = m.text; }
+  else if (m.role === "model"){
+    d.className = "msg ai";
+    const b = document.createElement("div"); b.className = "md"; b.innerHTML = md(m.text); d.appendChild(b);
+    const a = document.createElement("div"); a.className = "acts";
+    const c = document.createElement("button"); c.type = "button"; c.textContent = "Copy";
+    c.onclick = () => { try { navigator.clipboard.writeText(m.text); toast("Copy ho gaya"); } catch(e){ toast("Copy nahi ho paya"); } };
+    a.appendChild(c); d.appendChild(a);
+  } else { d.className = "msg ai"; imageInto(d, m); }
+  return d;
+}
+function imageInto(d, m){
+  d.textContent = "";
+  const img = new Image(); img.alt = m.text; img.src = m.url;
+  img.onerror = () => { d.textContent = "Image load nahi hui. Dobara banao."; };
+  const acts = document.createElement("div"); acts.className = "acts";
+  const s = document.createElement("button"); s.type="button"; s.textContent = "Gallery mein save";
+  s.onclick = () => saveToGallery(m);
+  const dl = document.createElement("button"); dl.type="button"; dl.textContent = "Download";
+  dl.onclick = () => download(m.url, m.text);
+  const vb = document.createElement("button"); vb.type="button"; vb.textContent = "Video banao";
+  vb.onclick = async () => {
+    if (!me){ $("dAuth").showModal(); return; }
+    try { openVideo(await fileToJpeg(await (await fetch(m.url)).blob()), m.text); }
+    catch(e){ toast("Is image se seedha nahi ho paya. Download karke Video mein upload karo."); }
+  };
+  acts.append(s, dl, vb); d.append(img, acts);
+}
+function render(){
+  const c = active();
+  chatEl.innerHTML = c.msgs.length ? "" : hintHTML();
+  if (!c.msgs.length) chatEl.querySelectorAll(".chip").forEach(b => b.onclick = () => {
+    input.value = b.dataset.t; input.dispatchEvent(new Event("input"));
+    $("f").dispatchEvent(new Event("submit", {cancelable:true, bubbles:true}));
+  });
+  c.msgs.forEach(m => chatEl.appendChild(bubble(m)));
+  chatEl.scrollTop = chatEl.scrollHeight;
+}
+function push(m){
+  const c = active(); c.msgs.push(m); c.ts = Date.now();
+  if (c.title === "Naya chat" && m.role === "user") c.title = m.text.slice(0,40);
+  chats = [c, ...chats.filter(x => x !== c)];
+  saveAll();
+  const h = chatEl.querySelector(".hero"); if (h) h.remove();
+  const el = bubble(m); chatEl.appendChild(el); chatEl.scrollTop = chatEl.scrollHeight; return el;
+}
+function pending(t){
+  const h = chatEl.querySelector(".hero"); if (h) h.remove();
+  const d = document.createElement("div"); d.className = "msg ai dots"; d.textContent = t;
+  chatEl.appendChild(d); chatEl.scrollTop = chatEl.scrollHeight; return d;
+}
+
+const API = (window.FARZ_API || "https://YOUR-WORKER.YOUR-NAME.workers.dev").replace(/\/+$/, "");
+let token = store.get("token", ""), me = null;
+async function api(path, body){
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), path === "/api/video" ? 600000 : 45000);
+  let r;
+  try {
+    r = await fetch(API + path, {method: body ? "POST" : "GET", signal: ctl.signal,
+      headers: {"Content-Type":"application/json", ...(token ? {Authorization:"Bearer " + token} : {})},
+      body: body ? JSON.stringify(body) : undefined});
+  } catch(e){
+    throw Object.assign(new Error(e.name === "AbortError" ? "Server ne der tak jawab nahi diya. Dobara try karo." : "Server se connect nahi ho paya. App ye link use kar rahi hai: " + API + " . Isme apna asli workers.dev link hona chahiye."), {status: 0});
+  }
+  clearTimeout(timer);
+  let d; try { d = JSON.parse((await r.text()).trim() || "{}"); } catch(e){ d = {}; }
+  if (r.status === 401 && token){ token = ""; store.set("token", ""); me = null; paint(); $("dAuth").showModal(); }
+  if (!r.ok || d.error) throw Object.assign(new Error(d.error || "Server mein dikkat aayi."), {status: r.ok ? (d.status || 500) : r.status});
+  return d;
+}
+function paint(){ $("bAcc").textContent = me ? (me.plan === "pro" ? "Pro" : "Free") + " · " + me.left.chat : "Login"; }
+async function loadMe(){ if (!token){ me = null; paint(); return; } try { me = await api("/api/me"); } catch(e){ me = null; } paint(); }
+async function askGemini(){
+  const msgs = active().msgs.filter(m => m.role==="user" || m.role==="model").slice(-20).map(m => ({role:m.role, text:m.text}));
+  const d = await api("/api/chat", {messages: msgs});
+  if (me){ me.left = d.left; paint(); }
+  return d.text;
+}
+function speak(t){
+  if (!voiceOn || !("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t.slice(0,600)); u.lang = "hi-IN"; speechSynthesis.speak(u);
+}
+
+async function makeImage(prompt){
+  const wait = pending("Image ban rahi hai, thoda ruko...");
+  const fail = t => { wait.classList.remove("dots"); wait.textContent = t; };
+  try {
+    const d = await api("/api/image", {prompt});
+    if (me){ me.left = d.left; paint(); }
+    const probe = new Image();
+    probe.onload = () => { wait.remove(); push({role:"img", text:prompt, url:d.url}); };
+    probe.onerror = () => fail("Image nahi ban payi. Dobara try karo ya prompt badlo.");
+    probe.src = d.url;
+  } catch(err){ fail("Dikkat: " + err.message); if (err.status === 429) openAcc(); }
+}
+
+async function download(url, name){
+  try {
+    const b = await (await fetch(url)).blob();
+    const a = document.createElement("a"); a.href = URL.createObjectURL(b);
+    a.download = (name || "image").slice(0,30).replace(/[^\w]+/g,"_") + ".jpg"; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  } catch(e){ window.open(url, "_blank"); }
+}
+function saveToGallery(m){
+  if (gallery.some(g => g.url === m.url)) return toast("Pehle se saved hai");
+  gallery.unshift({url:m.url, prompt:m.text, ts:Date.now()}); store.set("gallery", gallery.slice(0,60)); toast("Gallery mein save ho gayi");
+}
+
+$("f").addEventListener("submit", async e => {
+  e.preventDefault();
+  let text = input.value.trim(); if (!text) return;
+  if (!token){ $("dAuth").showModal(); return; }
+  input.value = ""; input.style.height = "auto";
+  let wantImage = imageMode;
+  if (/^\/image\s+/i.test(text)){ wantImage = true; text = text.replace(/^\/image\s+/i, ""); }
+  push({role:"user", text: (wantImage ? "Image: " : "") + text});
+  if (wantImage) return makeImage(text);
+  sendBtn.disabled = true;
+  const wait = pending("Soch raha hoon...");
+  try { const out = await askGemini(); wait.remove(); push({role:"model", text:out}); speak(out); }
+  catch(err){ wait.classList.remove("dots"); wait.textContent = "Dikkat: " + err.message; if (err.status === 429) openAcc(); }
+  sendBtn.disabled = false;
+});
+input.addEventListener("input", () => { input.style.height = "auto"; input.style.height = input.scrollHeight + "px"; });
+
+$("bMode").onclick = () => {
+  imageMode = !imageMode;
+  $("bMode").classList.toggle("on", imageMode); $("bMode").setAttribute("aria-pressed", imageMode);
+  input.placeholder = imageMode ? "Kaisi image chahiye? Likho..." : "Farz AI se kuch bhi poochho...";
+};
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (SR){
+  $("bMic").hidden = false;
+  $("bMic").onclick = () => {
+    const rec = new SR(); rec.lang = "hi-IN"; rec.interimResults = false;
+    $("bMic").classList.add("on");
+    rec.onresult = ev => { input.value = (input.value + " " + ev.results[0][0].transcript).trim(); input.dispatchEvent(new Event("input")); };
+    rec.onerror = () => toast("Mic ki permission do ya dobara try karo");
+    rec.onend = () => { $("bMic").classList.remove("on"); };
+    try { rec.start(); } catch(e){}
+  };
+}
+function paintVoice(){ $("bVoice").classList.toggle("on", voiceOn); $("bVoice").setAttribute("aria-pressed", voiceOn); }
+$("bVoice").onclick = () => { voiceOn = !voiceOn; store.set("voice", voiceOn); paintVoice(); if (!voiceOn && "speechSynthesis" in window) speechSynthesis.cancel(); toast(voiceOn ? "Jawab ab bolkar aayenge" : "Awaaz band"); };
+paintVoice();
+
+function openAcc(){
+  if (!me){ $("dAuth").showModal(); return; }
+  const pro = me.plan === "pro", L = me.limits;
+  $("accInfo").textContent = [me.email, "Plan: " + (pro ? "Pro (" + new Date(me.proUntil).toLocaleDateString("hi-IN") + " tak)" : "Free"),
+    "Aaj bache: " + me.left.chat + " chat, " + me.left.img + " image", "Video credit: " + (me.vcredits || 0), "",
+    "Free: roz " + L.free.chat + " chat, " + L.free.img + " image", "Pro: roz " + L.pro.chat + " chat, " + L.pro.img + " image"].join("\n");
+  $("bUp").textContent = pro ? "Pro badhao, ₹100" : "Pro lo, ₹100/mahina";
+  $("dAcc").showModal();
+}
+async function auth(kind){
+  $("aMsg").textContent = "";
+  try {
+    const d = await api("/api/" + kind, {email:$("aEmail").value.trim(), password:$("aPass").value});
+    token = d.token; store.set("token", token); $("dAuth").close(); $("aPass").value = ""; await loadMe(); toast("Swagat hai!");
+  } catch(e){ $("aMsg").textContent = e.message; }
+}
+$("bLogin").onclick = () => auth("login");
+$("bSignup").onclick = () => auth("signup");
+$("bAcc").onclick = openAcc;
+$("bUp").onclick = async () => { try { const d = await api("/api/upgrade", {plan:"pro"}); location.href = d.url; } catch(e){ toast(e.message); } };
+$("bOut").onclick = () => { token = ""; store.set("token", ""); me = null; paint(); $("dAcc").close(); $("dAuth").showModal(); };
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
+
+$("bChats").onclick = () => {
+  const L = $("chatList"); L.innerHTML = "";
+  const list = chats.filter(c => c.msgs.length);
+  if (!list.length) L.innerHTML = '<div class="empty">Abhi koi chat save nahi hai.</div>';
+  list.forEach(c => {
+    const it = document.createElement("div"); it.className = "item";
+    const t = document.createElement("button"); t.className = "t" + (c.id===cur ? " cur" : ""); t.type = "button";
+    t.textContent = c.title; const sm = document.createElement("small");
+    sm.textContent = new Date(c.ts).toLocaleString("hi-IN", {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"}); t.appendChild(sm);
+    t.onclick = () => { cur = c.id; saveAll(); render(); $("dChats").close(); };
+    const del = document.createElement("button"); del.className = "ghost"; del.type = "button"; del.textContent = "Hatao";
+    del.onclick = () => { chats = chats.filter(x => x !== c); if (cur === c.id) cur = null; saveAll(); it.remove(); if (!cur) render(); };
+    it.append(t, del); L.appendChild(it);
+  });
+  $("dChats").showModal();
+};
+$("newChat").onclick = () => { newChat(); $("dChats").close(); };
+
+$("bGal").onclick = () => {
+  const L = $("galList");
+  if (!gallery.length){ L.innerHTML = '<div class="empty">Gallery khaali hai. Image ke neeche "Gallery mein save" dabao.</div>'; }
+  else {
+    L.innerHTML = ""; const g = document.createElement("div"); g.className = "grid";
+    gallery.forEach(it => {
+      const f = document.createElement("figure"); const im = new Image(); im.src = it.url; im.alt = it.prompt; im.loading = "lazy";
+      const cap = document.createElement("figcaption"); cap.textContent = it.prompt;
+      const a = document.createElement("div"); a.className = "acts";
+      const d = document.createElement("button"); d.type = "button"; d.textContent = "Download"; d.onclick = () => download(it.url, it.prompt);
+      const x = document.createElement("button"); x.type = "button"; x.textContent = "Hatao";
+      x.onclick = () => { gallery = gallery.filter(v => v !== it); store.set("gallery", gallery); f.remove(); };
+      a.append(d, x); f.append(im, cap, a); g.appendChild(f);
+    });
+    L.appendChild(g);
+  }
+  $("dGal").showModal();
+};
+
+// ---------- Video ----------
+let vidImg = null;
+function fileToJpeg(file){
+  return new Promise((res, rej) => {
+    const img = new Image(), u = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+      res(c.toDataURL("image/jpeg", 0.85).split(",")[1]);
+    };
+    img.onerror = () => rej(new Error("Image padh nahi payi"));
+    img.src = u;
+  });
+}
+function paintVid(){ $("vCred").textContent = "Tumhare video credit: " + ((me && me.vcredits) || 0); }
+function setVidImg(b64){
+  vidImg = b64; $("vPrev").hidden = !b64; if (b64) $("vPrev").src = "data:image/jpeg;base64," + b64;
+}
+function openVideo(b64, hint){
+  if (b64) setVidImg(b64);
+  if (hint && !$("vPrompt").value) $("vPrompt").value = hint;
+  $("vMsg").textContent = ""; paintVid(); $("dVid").showModal();
+}
+$("bVid").onclick = () => { if (!me){ $("dAuth").showModal(); return; } openVideo(); };
+$("vFile").onchange = async e => { const f = e.target.files[0]; if (!f) return; try { setVidImg(await fileToJpeg(f)); } catch(err){ toast(err.message); } };
+$("vClear").onclick = () => { setVidImg(null); $("vFile").value = ""; };
+document.querySelectorAll("[data-buy]").forEach(b => b.onclick = async () => {
+  try { const d = await api("/api/upgrade", {plan: b.dataset.buy}); location.href = d.url; } catch(e){ toast(e.message); }
+});
+async function showClip(d, i){
+  let blob;
+  if (d.data){
+    const bin = atob(d.data), arr = new Uint8Array(bin.length);
+    for (let k = 0; k < bin.length; k++) arr[k] = bin.charCodeAt(k);
+    blob = new Blob([arr], {type: d.mime || "video/mp4"});
+  } else {
+    const r = await fetch(API + "/api/video-file?id=" + encodeURIComponent(d.file), {headers:{Authorization:"Bearer " + token}});
+    if (!r.ok) throw new Error("Video download nahi hui");
+    blob = await r.blob();
+  }
+  const url = URL.createObjectURL(blob), wrap = document.createElement("div"); wrap.className = "clip";
+  const v = document.createElement("video"); v.controls = true; v.playsInline = true; v.src = url;
+  const a = document.createElement("a"); a.href = url; a.download = "farz-ai-video-part" + i + ".mp4"; a.textContent = "Part " + i + " download karo";
+  wrap.append(v, a); $("vOut").appendChild(wrap);
+}
+$("vGo").onclick = async () => {
+  const prompt = $("vPrompt").value.trim();
+  if (!prompt && !vidImg) return toast("Batao video mein kya hona chahiye");
+  const parts = $("vType").value === "long" ? 3 : 1;
+  if (((me && me.vcredits) || 0) < parts){ $("vMsg").textContent = "Itne video credit nahi hain. Neeche se credit lo."; return; }
+  $("vGo").disabled = true; $("vOut").innerHTML = ""; let prev = null;
+  try {
+    for (let i = 1; i <= parts; i++){
+      $("vMsg").textContent = "Part " + i + "/" + parts + " ban raha hai... 1-3 minute lag sakte hain. App band mat karna.";
+      const body = i === 1 ? {prompt, image: vidImg, aspect: $("vAsp").value} : {prompt: "Continue the scene naturally. " + prompt, prev};
+      const d = await api("/api/video", body);
+      prev = d.interaction; me.vcredits = d.credits; paintVid();
+      await showClip(d, i);
+    }
+    $("vMsg").textContent = "Ho gaya! Video download kar lo, ye hamesha server pe nahi rehti.";
+  } catch(err){ $("vMsg").textContent = "Dikkat: " + err.message; await loadMe(); paintVid(); }
+  $("vGo").disabled = false;
+};
+
+$("bMenu").onclick = () => $("dMenu").showModal();
+$("bNew").onclick = () => { newChat(); };
+$("dMenu").addEventListener("click", e => { if (e.target.closest("nav button") || e.target === $("dMenu")) $("dMenu").close(); });
+render();
+loadMe().then(() => { if (!token) $("dAuth").showModal(); });
+if (/razorpay_payment_link_status=paid/.test(location.search)){ toast("Payment mil gaya, Pro on ho raha hai..."); history.replaceState(null, "", location.pathname); setTimeout(loadMe, 4000); setTimeout(loadMe, 10000); }
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
